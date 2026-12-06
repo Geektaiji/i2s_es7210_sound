@@ -15,6 +15,7 @@ idf_component_register(
          "led/led_effects.c"
          "led/led_ws2812_v6.c"
          "board_test/board_test.c"
+         "storage/sd_recorder.c"
          "examples/example_i2c_scan.c"
          "examples/example_adc.c"
          "examples/example_uart.c"
@@ -23,6 +24,7 @@ idf_component_register(
          "examples/example_usb.c"
          "examples/example_ble.c"
     INCLUDE_DIRS "."
+                 "storage"
                  "doa"
                  "bird_ai"
                  "wifi"
@@ -35,6 +37,7 @@ idf_component_register(
                   esp_driver_usb_serial_jtag
                   esp_wifi esp_http_server esp_http_client nvs_flash esp_netif
                   esp_event esp_adc edge_impulse led_strip bt
+                  fatfs esp_driver_sdmmc
     EMBED_TXTFILES "wifi/web_page.html"
 )
 
@@ -74,4 +77,14 @@ endif()
 if(DOA_PCM_STREAM)
     target_sources(${COMPONENT_LIB} PRIVATE "doa/doa_pcm_stream.c")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE DOA_PCM_STREAM=1)
+endif()
+
+# SD 卡录音：idf.py -DREC_TO_SD=ON build
+# 与 DOA_PCM_STREAM 互斥（一个写卡、一个往 USB 推），同时开会抢 I2S 读任务
+if(REC_TO_SD)
+    if(DOA_PCM_STREAM)
+        message(FATAL_ERROR "REC_TO_SD 与 DOA_PCM_STREAM 不能同时开启")
+    endif()
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE REC_TO_SD=1)
+    message(STATUS "SD 录音已启用：CLK=GPIO41 CMD=GPIO42 D0=GPIO40")
 endif()

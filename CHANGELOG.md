@@ -1,5 +1,24 @@
 # 更新记录
 
+## 2026-12-06 — SD 卡录音（新增）
+
+### 功能
+
+- 新增 `main/storage/sd_recorder.c`：SDMMC 1-bit 直写 microSD，4 通道 48k/16bit 分段 WAV。
+  10 分钟或 512 MB 一段，每段配同名 `.json`（frames / dropped / write_errors / closed）。
+- 音频任务只做非阻塞 ringbuffer 拷贝（256 KB，优先 PSRAM），写卡在 prio 3 独立任务，
+  不参与 I2S 读路径。每 5 秒 fsync，关闭分段时回填 WAV 头。
+- 编译开关 `-DREC_TO_SD=ON`；与 `DOA_PCM_STREAM` 互斥（CMake 里直接报错）。
+  未插卡时只打警告，定位/识别/网页不受影响。
+- WAV 头构造抽到 `main/storage/wav_header.h`（纯 C），并加主机单测 `tools/test_wav_header.c`。
+
+### 验证及限制
+
+- WAV 头单测通过：`gcc ... tools/test_wav_header.c`，标准 `wave` 模块读回 4ch/16bit/48kHz，
+  RIFF=996、data=960 与预期一致；占位头正确写 0xFFFFFFFF。
+- **尚未在真机验证**：SD 卡座未焊接，`idf.py` 完整编译待 ESP-IDF v5.4.2 工具链就绪后补。
+- 通道顺序保持固件原生 `ch1=270° ch2=180° ch3=0° ch4=90°`，ODAS 侧 `mapping` 必须写 `(3,4,2,1)`。
+
 ## 2026-12-02 — 底噪校准与远距离弱声处理
 
 ### 功能

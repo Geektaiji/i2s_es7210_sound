@@ -40,6 +40,7 @@
 #include "doa/doa_event.h"
 #include "doa/doa_tracker.h"
 #include "doa/direction_mapping.h"
+#include "storage/sd_recorder.h"
 #include "bird_ai/bird_decision.h"
 #include "bird_ai/ei_inference.h"
 #include "model-parameters/model_metadata.h"
@@ -892,6 +893,12 @@ static void audio_task(void *arg)
         int frames = bytes_read / (CHAN_NUM * sizeof(int16_t));
         deinterleave(s_i2s_buf, frames);
 
+#ifdef REC_TO_SD
+        /* 交织原始数据直接入 ringbuffer，不阻塞采样；通道顺序保持固件原生
+         * [ch0=270° ch1=180° ch2=0° ch3=90°]，与 DOA_PCM_STREAM 输出一致。 */
+        sd_recorder_feed(s_i2s_buf, frames);
+#endif
+
 #ifdef DOA_PCM_DUMP
         /* Explicit diagnostic build only: dump one simultaneous 4ch frame.
          * Normal localization is paused because UART hex output is slow. */
@@ -1324,6 +1331,13 @@ static void run_bird_doa_demo(void)
         ESP_LOGE(TAG, "系统将保持在线但不启动音频任务, 请先修复 I2C 连线/地址");
     }
     led_init();
+
+#ifdef REC_TO_SD
+    /* SD 录音：挂载失败只打警告，定位/识别照常跑（卡没插也能用） */
+    if (es7210_ret == ESP_OK) {
+        sd_recorder_start(SAMPLE_RATE, CHAN_NUM);
+    }
+#endif
 
 #ifdef DOA_PCM_STREAM
     if (es7210_ret == ESP_OK) doa_pcm_stream_start(s_i2s_rx, SAMPLE_RATE, &s_rx_overflows);
