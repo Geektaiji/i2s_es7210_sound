@@ -37,7 +37,7 @@ idf_component_register(
                   esp_driver_usb_serial_jtag
                   esp_wifi esp_http_server esp_http_client nvs_flash esp_netif
                   esp_event esp_adc edge_impulse led_strip bt
-                  fatfs esp_driver_sdmmc
+                  fatfs esp_driver_sdmmc esp_ringbuf esp_timer heap
     EMBED_TXTFILES "wifi/web_page.html"
 )
 
