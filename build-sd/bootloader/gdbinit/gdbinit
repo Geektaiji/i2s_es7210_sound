@@ -1,0 +1,2 @@
+source /home/hermes/work/i2s_es7210_sound/build-sd/bootloader/gdbinit/symbols
+source /home/hermes/work/i2s_es7210_sound/build-sd/bootloader/gdbinit/connect

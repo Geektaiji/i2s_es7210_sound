@@ -1,0 +1,39 @@
+fatal: 不是 Git 仓库（或者任何父目录）：.git
+CMake Error at /home/hermes/esp/idf-5.4.2/tools/cmake/component.cmake:228 (message):
+  CMake Warning (author) at build_properties.temp.cmake:8:
+
+    Syntax Warning in cmake code at column 106
+
+
+
+    Argument not separated from preceding token by whitespace.
+
+  Call Stack (most recent call first):
+
+    /home/hermes/esp/idf-5.4.2/tools/cmake/scripts/component_get_requirements.cmake:3 (include)
+
+  This warning is for project developers.  Use -Wno-author to suppress it.
+
+
+
+  CMake Error at /home/hermes/esp/idf-5.4.2/components/mqtt/CMakeLists.txt:3
+  (message):
+
+    Missing esp-mqtt submodule.  Please run 'git submodule update --init
+    --recursive' in ESP-IDF directory to fix this.
+
+  Call Stack (most recent call first):
+
+    /home/hermes/esp/idf-5.4.2/tools/cmake/scripts/component_get_requirements.cmake:107 (include)
+    /home/hermes/esp/idf-5.4.2/tools/cmake/scripts/component_get_requirements.cmake:160 (__component_get_requirements)
+
+
+
+
+
+Call Stack (most recent call first):
+  /home/hermes/esp/idf-5.4.2/tools/cmake/build.cmake:654 (__component_get_requirements)
+  /home/hermes/esp/idf-5.4.2/tools/cmake/project.cmake:718 (idf_build_process)
+  CMakeLists.txt:10 (project)
+
+

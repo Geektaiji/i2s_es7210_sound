@@ -16,7 +16,10 @@
 
 - WAV 头单测通过：`gcc ... tools/test_wav_header.c`，标准 `wave` 模块读回 4ch/16bit/48kHz，
   RIFF=996、data=960 与预期一致；占位头正确写 0xFFFFFFFF。
-- **尚未在真机验证**：SD 卡座未焊接，`idf.py` 完整编译待 ESP-IDF v5.4.2 工具链就绪后补。
+- **编译通过（ESP-IDF v5.4.2）**：`idf.py -B build-sd -DREC_TO_SD=ON build` 全量成功，
+  固件 `0x68e10`（429 KB），app 分区 2 MB 还剩 80%；`sd_recorder.c` 零警告；
+  二进制里能查到 `/sdcard/rec/%s-%02lu.wav` 等字符串，确认代码真的被链接进去。
+- **尚未在真机验证**：SD 卡座未焊接，卡挂载/分段/拔电恢复/长跑 24h 都还没实测。
 - 通道顺序保持固件原生 `ch1=270° ch2=180° ch3=0° ch4=90°`，ODAS 侧 `mapping` 必须写 `(3,4,2,1)`。
 
 ## 2026-12-02 — 底噪校准与远距离弱声处理

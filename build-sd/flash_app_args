@@ -1,0 +1,2 @@
+--flash_mode dout --flash_freq 20m --flash_size 16MB
+0x10000 i2s_es7210_sound.bin
